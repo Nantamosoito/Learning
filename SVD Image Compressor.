@@ -1,0 +1,39 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.cbook import get_sample_data
+from PIL import Image
+
+# Step 1: Load built-in raccoon image and convert to grayscale
+with get_sample_data('grace_hopper.jpg') as image_file:  # sample image
+    image = Image.open(image_file).convert("L")  # grayscale
+A = np.array(image)
+
+# Step 2: Perform SVD
+U, S, VT = np.linalg.svd(A, full_matrices=False)
+
+# Function to reconstruct image with top-k singular values
+def svd_compress(U, S, VT, k):
+    S_k = np.zeros((k, k))
+    np.fill_diagonal(S_k, S[:k])
+    A_k = U[:, :k] @ S_k @ VT[:k, :]
+    return A_k
+
+# Step 3: Plot original and compressed images
+ks = [5, 20, 50, 100]
+fig, axes = plt.subplots(1, len(ks)+1, figsize=(15, 6))
+
+# Original image
+axes[0].imshow(A, cmap='gray')
+axes[0].set_title("Original")
+axes[0].axis("off")
+
+# Compressed versions
+for i, k in enumerate(ks):
+    A_k = svd_compress(U, S, VT, k)
+    axes[i+1].imshow(A_k, cmap='gray')
+    axes[i+1].set_title(f"k={k}")
+    axes[i+1].axis("off")
+
+plt.suptitle("Image Compression with SVD (Raccoon face 🦝)")
+plt.show()
+
